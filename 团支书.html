@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>祝福杨洋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: KaiTi, "楷体", serif;
+        }
+
+        body {
+            background-color: #f0f8ff;
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .title {
+            color: #e91e63;
+            font-size: 28px;
+            margin-bottom: 40px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            transform: none;
+        }
+
+        /* 弹窗样式 */
+        .blessing-popup {
+            position: fixed;
+            width: 220px;
+            height: 100px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            font-size: 16px;
+            text-align: center;
+            animation: popIn 0.3s ease forwards;
+            z-index: 1000;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #333;
+            font-size: 18px;
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            color: #e91e63;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">点击开始接收祝福吧！</h1>
+    <div class="btn-group">
+        <button id="startBtn" class="btn">开启祝福</button>
+        <button id="closeAllBtn" class="btn">关闭所有</button>
+    </div>
+
+    <script>
+        // 祝福列表
+        const normalBlessings = [
+            "杨洋宝贝",
+            "每天都有好心情！",
+            "成为最幸运的宝子！",
+            "世界上最可爱的人！",
+            "人人都能及时回消息",
+            "在学校里每天都轻松",
+            "每天都想见到你😊",
+            "有一个健康的身体！",
+            "每天都能开开心心！",
+            "家人都健健康康！"
+        ];
+        const specialBlessing = "我的心里只有你！";
+
+        // 背景色列表
+        const bgColors = [
+            "#ffc0cb", "#ffb6c1", "#ff69b4", "#ff1493", "#db7093",
+            "#bc8f8f", "#c71585", "#ffa07a", "#ff7f50", "#ffa500",
+            "#ffffe0", "#e6e6fa", "#d8bfd8", "#dda0dd", "#ee82ee"
+        ];
+
+        const startBtn = document.getElementById("startBtn");
+        const closeAllBtn = document.getElementById("closeAllBtn");
+        let specialBlessingShown = false; // 标记特殊祝福是否已显示
+
+        // 开启祝福按钮点击事件
+        startBtn.addEventListener("click", () => {
+            // 禁用按钮
+            startBtn.disabled = true;
+            // 5秒后恢复按钮
+            setTimeout(() => {
+                startBtn.disabled = false;
+            }, 5000);
+            // 重置特殊祝福状态
+            specialBlessingShown = false;
+            // 生成100个弹窗，间隔50ms
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    createBlessingPopup();
+                }, i * 50);
+            }
+        });
+
+        // 关闭所有按钮点击事件
+        closeAllBtn.addEventListener("click", () => {
+            // 移除所有弹窗
+            const allPopups = document.querySelectorAll(".blessing-popup");
+            allPopups.forEach(popup => popup.remove());
+            // 重置特殊祝福状态
+            specialBlessingShown = false;
+            // 恢复开启祝福按钮可用
+            startBtn.disabled = false;
+        });
+
+        // 创建单个祝福弹窗
+        function createBlessingPopup() {
+            // 创建弹窗元素
+            const popup = document.createElement("div");
+            popup.className = "blessing-popup";
+
+            // 随机选择背景色
+            const randomBgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            popup.style.backgroundColor = randomBgColor;
+
+            // 随机选择祝福内容（10%概率显示特殊祝福，且仅显示一次）
+            let blessingContent;
+            if (!specialBlessingShown && Math.random() < 0.1) {
+                blessingContent = specialBlessing;
+                specialBlessingShown = true;
+            } else {
+                blessingContent = normalBlessings[Math.floor(Math.random() * normalBlessings.length)];
+            }
+            popup.textContent = blessingContent;
+
+            // 创建关闭按钮
+            const closeBtn = document.createElement("button");
+            closeBtn.className = "close-btn";
+            closeBtn.textContent = "×";
+            // 关闭按钮点击事件
+            closeBtn.addEventListener("click", () => {
+                popup.remove();
+            });
+            popup.appendChild(closeBtn);
+
+            // 随机设置弹窗位置（不超出屏幕）
+            const maxLeft = window.innerWidth - popup.offsetWidth;
+            const maxTop = window.innerHeight - popup.offsetHeight;
+            const randomLeft = Math.floor(Math.random() * maxLeft);
+            const randomTop = Math.floor(Math.random() * maxTop);
+            popup.style.left = `${randomLeft}px`;
+            popup.style.top = `${randomTop}px`;
+
+            // 添加到页面
+            document.body.appendChild(popup);
+        }
+    </script>
+</body>
+</html>
